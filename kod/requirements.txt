@@ -1,0 +1,2 @@
+# Bu proje yalnizca Python 3 standart kutuphanelerini (tkinter, sqlite3) kullanir.
+# Ek harici paket kurulumu gerekmez.

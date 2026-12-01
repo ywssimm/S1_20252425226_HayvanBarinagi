@@ -37,7 +37,6 @@ class VeriTabani:
                     telefon          TEXT NOT NULL UNIQUE,
                     ise_giris_tarihi TEXT NOT NULL
                 );
-
                 CREATE TABLE IF NOT EXISTS kafesler (
                     kafes_id         INTEGER PRIMARY KEY AUTOINCREMENT,
                     kafes_no         TEXT NOT NULL UNIQUE,
@@ -45,7 +44,6 @@ class VeriTabani:
                     kapasite         INTEGER NOT NULL CHECK (kapasite > 0),
                     aciklama         TEXT
                 );
-
                 CREATE TABLE IF NOT EXISTS hayvanlar (
                     hayvan_id          INTEGER PRIMARY KEY AUTOINCREMENT,
                     ad                 TEXT NOT NULL,
@@ -67,7 +65,6 @@ class VeriTabani:
                     FOREIGN KEY (kafes_id) REFERENCES kafesler(kafes_id) ON DELETE SET NULL,
                     FOREIGN KEY (sorumlu_calisan_id) REFERENCES calisanlar(calisan_id) ON DELETE SET NULL
                 );
-
                 CREATE TABLE IF NOT EXISTS basvuranlar (
                     basvuran_id      INTEGER PRIMARY KEY AUTOINCREMENT,
                     ad_soyad         TEXT NOT NULL,
@@ -78,7 +75,6 @@ class VeriTabani:
                     pencere_filesi   INTEGER NOT NULL DEFAULT 0 CHECK (pencere_filesi IN (0, 1)),
                     kafes_hazir      INTEGER NOT NULL DEFAULT 0 CHECK (kafes_hazir IN (0, 1))
                 );
-
                 CREATE TABLE IF NOT EXISTS sahiplendirmeler (
                     islem_id         INTEGER PRIMARY KEY AUTOINCREMENT,
                     hayvan_id        INTEGER NOT NULL,
@@ -96,27 +92,24 @@ class VeriTabani:
             )
 
     def ornek_veri_ekle(self):
-        """Tablolar bossa uygulama ilk acildiginda ornek kayitlari yukler."""
         with self._baglan() as baglanti:
-            sayi = baglanti.execute("SELECT COUNT(*) FROM calisanlar").fetchone()[0]
-            if sayi > 0:
+            if baglanti.execute("SELECT COUNT(*) FROM calisanlar").fetchone()[0] > 0:
                 return
-
             baglanti.executemany(
                 "INSERT INTO calisanlar (ad_soyad, gorev, mezuniyet, telefon, ise_giris_tarihi) VALUES (?, ?, ?, ?, ?)",
                 [
-                    ("Dr. Selin Yilmaz", "Veteriner Hekim", "Ankara Univ. Veteriner Fakultesi", "05321002030", "2024-03-15"),
-                    ("Emre Can", "Veteriner Teknikeri", "Ege Univ. Laborant ve Veteriner Saglik", "05332003040", "2025-01-10"),
-                    ("Zeynep Aydin", "Bakici", "Lise Mezunu - Hayvan Bakim Sertifikali", "05343004050", "2025-06-01"),
+                    ("Yeşim Ak", "Veteriner Hekim", "Dokuz Eylül Üniv. Veteriner Fakültesi", "05321002030", "2024-03-15"),
+                    ("Aybüke Gözde Aydın", "Veteriner Teknikeri", "Ege Üniv. Laborant ve Veteriner Sağlık", "05332003040", "2025-01-10"),
+                    ("Kemal Arda Günercan", "Bakici", "Lise Mezunu - Hayvan Bakım Sertifikalı", "05343004050", "2025-06-01"),
                 ],
             )
             baglanti.executemany(
                 "INSERT INTO kafesler (kafes_no, uygun_tur, kapasite, aciklama) VALUES (?, ?, ?, ?)",
                 [
-                    ("KD-01", "Kedi", 4, "Gunes alan kedi odasi"),
-                    ("KP-01", "Kopek", 2, "Bahceli buyuk kopek alani"),
-                    ("HM-01", "Hamster", 6, "Sessiz kemirgen kafes bolumu"),
-                    ("KS-01", "Kus", 5, "Genis kus kafes alani"),
+                    ("KD-01", "Kedi", 5, "Güneş alan kedi odası"),
+                    ("KP-01", "Kopek", 4, "Bahçeli büyük köpek alanı"),
+                    ("HM-01", "Hamster", 6, "Sessiz kemirgen kafes bölümü"),
+                    ("KS-01", "Kus", 5, "Geniş kuş kafes alanı"),
                 ],
             )
             baglanti.executemany(
@@ -127,28 +120,33 @@ class VeriTabani:
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 [
-                    ("Pamuk", "Kedi", 2, "Disi", 1, "Barinakta", 1, 1, 1, 1, None, None, 0, 0, "2026-10-12"),
-                    ("Karabas", "Kopek", 3, "Erkek", 1, "Barinakta", 2, 1, 1, 0, "Buyuk", "Temel Itaat", 0, 0, "2026-10-20"),
-                    ("Findik", "Hamster", 1, "Erkek", 1, "Barinakta", 3, 2, 0, 1, None, None, 1, 0, "2026-11-02"),
-                    ("Mavis", "Kus", 1, "Disi", 1, "Barinakta", 4, 3, 0, 1, None, None, 0, 1, "2026-11-10"),
+                    ("Dişsiz", "Kedi", 2, "Erkek", 1, "Barinakta", 1, 1, 1, 1, None, None, 0, 0, "2026-10-12"),
+                    ("Hera", "Kedi", 1, "Disi", 1, "Barinakta", 1, 1, 1, 1, None, None, 0, 0, "2026-10-15"),
+                    ("Pizza", "Kedi", 3, "Disi", 1, "Barinakta", 1, 2, 1, 1, None, None, 0, 0, "2026-10-18"),
+                    ("Rex", "Kopek", 3, "Erkek", 1, "Barinakta", 2, 1, 1, 0, "Buyuk", "Temel İtaat", 0, 0, "2026-10-20"),
+                    ("Vegas", "Kopek", 2, "Disi", 1, "Barinakta", 2, 2, 1, 0, "Orta", "Temel İtaat", 0, 0, "2026-10-24"),
+                    ("Gümüş", "Kopek", 4, "Erkek", 1, "Barinakta", 2, 3, 1, 0, "Buyuk", "İleri İtaat", 0, 0, "2026-10-28"),
+                    ("Limon", "Kus", 1, "Disi", 1, "Barinakta", 4, 3, 0, 1, None, None, 0, 1, "2026-11-01"),
+                    ("Erik", "Kus", 2, "Erkek", 1, "Barinakta", 4, 3, 0, 1, None, None, 0, 0, "2026-11-04"),
+                    ("Mango", "Kus", 1, "Disi", 1, "Barinakta", 4, 2, 0, 1, None, None, 0, 1, "2026-11-08"),
+                    ("Fındık", "Hamster", 1, "Erkek", 1, "Barinakta", 3, 2, 0, 1, None, None, 1, 0, "2026-11-10"),
                 ],
             )
             baglanti.executemany(
                 "INSERT INTO basvuranlar (ad_soyad, telefon, eposta, ev_tipi, bahce_var, pencere_filesi, kafes_hazir) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 [
-                    ("Ayse Demir", "05321112233", "ayse.demir@ornek.com", "Apartman", 0, 1, 1),
-                    ("Mehmet Kaya", "05334445566", "mehmet.kaya@ornek.com", "Bahceli", 1, 0, 0),
+                    ("Alya Demir", "05321112233", "alya.demir@ornek.com", "Apartman", 0, 1, 1),
+                    ("Seda Kaya", "05334445566", "gulcin.kaya@ornek.com", "Bahceli", 1, 1, 0),
+                    ("Mustafa Yılmaz", "05345556677", "mustafa.gulec@ornek.com", "Bahceli", 1, 0, 1),
                 ],
             )
 
-    # ---------------- CALISANLAR CRUD ----------------
     def calisan_ekle(self, calisan: Calisan):
         with self._baglan() as baglanti:
-            imlec = baglanti.execute(
+            return baglanti.execute(
                 "INSERT INTO calisanlar (ad_soyad, gorev, mezuniyet, telefon, ise_giris_tarihi) VALUES (?, ?, ?, ?, ?)",
                 (calisan.ad_soyad, calisan.gorev, calisan.mezuniyet, calisan.telefon, calisan.ise_giris_tarihi),
-            )
-            return imlec.lastrowid
+            ).lastrowid
 
     def calisanlari_listele(self):
         with self._baglan() as baglanti:
@@ -157,21 +155,241 @@ class VeriTabani:
     def calisan_guncelle(self, calisan: Calisan):
         with self._baglan() as baglanti:
             baglanti.execute(
-                """
-                UPDATE calisanlar
-                SET ad_soyad = ?, gorev = ?, mezuniyet = ?, telefon = ?, ise_giris_tarihi = ?
-                WHERE calisan_id = ?
-                """,
-                (
-                    calisan.ad_soyad,
-                    calisan.gorev,
-                    calisan.mezuniyet,
-                    calisan.telefon,
-                    calisan.ise_giris_tarihi,
-                    calisan.calisan_id,
-                ),
+                "UPDATE calisanlar SET ad_soyad = ?, gorev = ?, mezuniyet = ?, telefon = ?, ise_giris_tarihi = ? WHERE calisan_id = ?",
+                (calisan.ad_soyad, calisan.gorev, calisan.mezuniyet, calisan.telefon, calisan.ise_giris_tarihi, calisan.calisan_id),
             )
 
     def calisan_sil(self, calisan_id):
         with self._baglan() as baglanti:
-            baglanti
+            baglanti.execute("DELETE FROM calisanlar WHERE calisan_id = ?", (calisan_id,))
+
+    def kafes_ekle(self, kafes: Kafes):
+        with self._baglan() as baglanti:
+            return baglanti.execute(
+                "INSERT INTO kafesler (kafes_no, uygun_tur, kapasite, aciklama) VALUES (?, ?, ?, ?)",
+                (kafes.kafes_no, kafes.uygun_tur, kafes.kapasite, kafes.aciklama),
+            ).lastrowid
+
+    def kafesleri_listele(self):
+        with self._baglan() as baglanti:
+            return baglanti.execute(
+                """
+                SELECT k.*, COUNT(CASE WHEN h.durum != 'Sahiplendirildi' THEN 1 END) AS mevcut_hayvan
+                FROM kafesler k LEFT JOIN hayvanlar h ON k.kafes_id = h.kafes_id
+                GROUP BY k.kafes_id ORDER BY k.kafes_no
+                """
+            ).fetchall()
+
+    def kafes_getir(self, kafes_id):
+        with self._baglan() as baglanti:
+            s = baglanti.execute(
+                """
+                SELECT k.*, COUNT(CASE WHEN h.durum != 'Sahiplendirildi' THEN 1 END) AS mevcut_hayvan
+                FROM kafesler k LEFT JOIN hayvanlar h ON k.kafes_id = h.kafes_id
+                WHERE k.kafes_id = ? GROUP BY k.kafes_id
+                """,
+                (kafes_id,),
+            ).fetchone()
+            if not s:
+                return None
+            return Kafes(s["kafes_no"], s["uygun_tur"], s["kapasite"], s["aciklama"], s["mevcut_hayvan"], s["kafes_id"])
+
+    def kafes_guncelle(self, kafes: Kafes):
+        with self._baglan() as baglanti:
+            baglanti.execute(
+                "UPDATE kafesler SET kafes_no = ?, uygun_tur = ?, kapasite = ?, aciklama = ? WHERE kafes_id = ?",
+                (kafes.kafes_no, kafes.uygun_tur, kafes.kapasite, kafes.aciklama, kafes.kafes_id),
+            )
+
+    def kafes_sil(self, kafes_id):
+        with self._baglan() as baglanti:
+            baglanti.execute("DELETE FROM kafesler WHERE kafes_id = ?", (kafes_id,))
+
+    def _satirdan_hayvan_olustur(self, s):
+        ortak = dict(
+            ad=s["ad"], yas=s["yas"], cinsiyet=s["cinsiyet"], asi_tamam=s["asi_tamam"],
+            durum=s["durum"], kafes_id=s["kafes_id"], sorumlu_calisan_id=s["sorumlu_calisan_id"],
+            gelis_tarihi=s["gelis_tarihi"], hayvan_id=s["hayvan_id"],
+        )
+        if s["tur"] == "Kedi":
+            return Kedi(**ortak, kisirlastirildi=s["kisirlastirildi"], ev_ici_uyumlu=s["ev_ici_uyumlu"])
+        if s["tur"] == "Kopek":
+            return Kopek(**ortak, boyut=s["boyut"] or "Orta", egitim_durumu=s["egitim_durumu"])
+        if s["tur"] == "Hamster":
+            return Hamster(**ortak, gece_aktif=s["gece_aktif"])
+        if s["tur"] == "Kus":
+            return Kus(**ortak, konusma_yetenegi=s["konusma_yetenegi"])
+        return Hayvan(tur=s["tur"], **ortak)
+
+    def hayvan_ekle(self, hayvan: Hayvan):
+        if hayvan.kafes_id:
+            kafes = self.kafes_getir(hayvan.kafes_id)
+            if kafes:
+                uygun, mesaj = kafes.hayvan_alabilir_mi(hayvan.tur)
+                if not uygun:
+                    raise ValueError(mesaj)
+        with self._baglan() as baglanti:
+            return baglanti.execute(
+                """
+                INSERT INTO hayvanlar (
+                    ad, tur, yas, cinsiyet, asi_tamam, durum, kafes_id, sorumlu_calisan_id,
+                    kisirlastirildi, ev_ici_uyumlu, boyut, egitim_durumu, gece_aktif, konusma_yetenegi, gelis_tarihi
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    hayvan.ad, hayvan.tur, hayvan.yas, hayvan.cinsiyet, int(hayvan.asi_tamam),
+                    hayvan.durum, hayvan.kafes_id, hayvan.sorumlu_calisan_id,
+                    int(getattr(hayvan, "kisirlastirildi", False)), int(getattr(hayvan, "ev_ici_uyumlu", True)),
+                    getattr(hayvan, "boyut", None), getattr(hayvan, "egitim_durumu", None),
+                    int(getattr(hayvan, "gece_aktif", False)), int(getattr(hayvan, "konusma_yetenegi", False)),
+                    hayvan.gelis_tarihi,
+                ),
+            ).lastrowid
+
+    def hayvanlari_listele(self, tur_filtre="Tumu", durum_filtre="Tumu"):
+        sorgu = """
+            SELECT h.*, k.kafes_no, c.ad_soyad AS calisan_adi
+            FROM hayvanlar h
+            LEFT JOIN kafesler k ON h.kafes_id = k.kafes_id
+            LEFT JOIN calisanlar c ON h.sorumlu_calisan_id = c.calisan_id
+            WHERE 1 = 1
+        """
+        param = []
+        if tur_filtre and tur_filtre != "Tumu":
+            sorgu += " AND h.tur = ?"
+            param.append(tur_filtre)
+        if durum_filtre and durum_filtre != "Tumu":
+            sorgu += " AND h.durum = ?"
+            param.append(durum_filtre)
+        sorgu += " ORDER BY h.hayvan_id DESC"
+        with self._baglan() as baglanti:
+            return baglanti.execute(sorgu, param).fetchall()
+
+    def hayvan_getir(self, hayvan_id):
+        with self._baglan() as baglanti:
+            s = baglanti.execute("SELECT * FROM hayvanlar WHERE hayvan_id = ?", (hayvan_id,)).fetchone()
+            return self._satirdan_hayvan_olustur(s) if s else None
+
+    def hayvan_guncelle(self, hayvan: Hayvan):
+        mevcut = self.hayvan_getir(hayvan.hayvan_id)
+        if hayvan.kafes_id and (not mevcut or mevcut.kafes_id != hayvan.kafes_id):
+            kafes = self.kafes_getir(hayvan.kafes_id)
+            if kafes:
+                uygun, mesaj = kafes.hayvan_alabilir_mi(hayvan.tur)
+                if not uygun:
+                    raise ValueError(mesaj)
+        with self._baglan() as baglanti:
+            baglanti.execute(
+                """
+                UPDATE hayvanlar
+                SET ad = ?, tur = ?, yas = ?, cinsiyet = ?, asi_tamam = ?, durum = ?,
+                    kafes_id = ?, sorumlu_calisan_id = ?, kisirlastirildi = ?, ev_ici_uyumlu = ?,
+                    boyut = ?, egitim_durumu = ?, gece_aktif = ?, konusma_yetenegi = ?
+                WHERE hayvan_id = ?
+                """,
+                (
+                    hayvan.ad, hayvan.tur, hayvan.yas, hayvan.cinsiyet, int(hayvan.asi_tamam),
+                    hayvan.durum, hayvan.kafes_id, hayvan.sorumlu_calisan_id,
+                    int(getattr(hayvan, "kisirlastirildi", False)), int(getattr(hayvan, "ev_ici_uyumlu", True)),
+                    getattr(hayvan, "boyut", None), getattr(hayvan, "egitim_durumu", None),
+                    int(getattr(hayvan, "gece_aktif", False)), int(getattr(hayvan, "konusma_yetenegi", False)),
+                    hayvan.hayvan_id,
+                ),
+            )
+
+    def hayvan_sil(self, hayvan_id):
+        with self._baglan() as baglanti:
+            baglanti.execute("DELETE FROM hayvanlar WHERE hayvan_id = ?", (hayvan_id,))
+
+    def basvuran_ekle(self, basvuran: Basvuran):
+        with self._baglan() as baglanti:
+            return baglanti.execute(
+                "INSERT INTO basvuranlar (ad_soyad, telefon, eposta, ev_tipi, bahce_var, pencere_filesi, kafes_hazir) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (basvuran.ad_soyad, basvuran.telefon, basvuran.eposta, basvuran.ev_tipi, int(basvuran.bahce_var), int(basvuran.pencere_filesi), int(basvuran.kafes_hazir)),
+            ).lastrowid
+
+    def basvuranlari_listele(self, arama=""):
+        with self._baglan() as baglanti:
+            if arama and arama.strip():
+                desen = f"%{arama.strip()}%"
+                return baglanti.execute("SELECT * FROM basvuranlar WHERE ad_soyad LIKE ? OR telefon LIKE ? ORDER BY basvuran_id DESC", (desen, desen)).fetchall()
+            return baglanti.execute("SELECT * FROM basvuranlar ORDER BY basvuran_id DESC").fetchall()
+
+    def basvuran_getir(self, basvuran_id):
+        with self._baglan() as baglanti:
+            s = baglanti.execute("SELECT * FROM basvuranlar WHERE basvuran_id = ?", (basvuran_id,)).fetchone()
+            if not s:
+                return None
+            return Basvuran(s["ad_soyad"], s["telefon"], s["eposta"], s["ev_tipi"], s["bahce_var"], s["pencere_filesi"], s["kafes_hazir"], s["basvuran_id"])
+
+    def basvuran_guncelle(self, basvuran: Basvuran):
+        with self._baglan() as baglanti:
+            baglanti.execute(
+                "UPDATE basvuranlar SET ad_soyad = ?, telefon = ?, eposta = ?, ev_tipi = ?, bahce_var = ?, pencere_filesi = ?, kafes_hazir = ? WHERE basvuran_id = ?",
+                (basvuran.ad_soyad, basvuran.telefon, basvuran.eposta, basvuran.ev_tipi, int(basvuran.bahce_var), int(basvuran.pencere_filesi), int(basvuran.kafes_hazir), basvuran.basvuran_id),
+            )
+
+    def basvuran_sil(self, basvuran_id):
+        with self._baglan() as baglanti:
+            baglanti.execute("DELETE FROM basvuranlar WHERE basvuran_id = ?", (basvuran_id,))
+
+    def sahiplendirme_ekle(self, islem: Sahiplendirme):
+        with self._baglan() as baglanti:
+            return baglanti.execute(
+                "INSERT INTO sahiplendirmeler (hayvan_id, basvuran_id, calisan_id, basvuru_tarihi, onay_durumu, notlar) VALUES (?, ?, ?, ?, ?, ?)",
+                (islem.hayvan_id, islem.basvuran_id, islem.calisan_id, islem.basvuru_tarihi, islem.onay_durumu, islem.notlar),
+            ).lastrowid
+
+    def sahiplendirmeleri_listele(self):
+        with self._baglan() as baglanti:
+            return baglanti.execute(
+                """
+                SELECT s.islem_id, s.hayvan_id, h.ad AS hayvan_adi, h.tur,
+                       s.basvuran_id, b.ad_soyad AS basvuran_adi,
+                       c.ad_soyad AS calisan_adi, s.basvuru_tarihi, s.onay_durumu, s.notlar
+                FROM sahiplendirmeler s
+                JOIN hayvanlar h ON s.hayvan_id = h.hayvan_id
+                JOIN basvuranlar b ON s.basvuran_id = b.basvuran_id
+                LEFT JOIN calisanlar c ON s.calisan_id = c.calisan_id
+                ORDER BY s.islem_id DESC
+                """
+            ).fetchall()
+
+    def sahiplendirme_onayla(self, islem_id, calisan_id=None):
+        with self._baglan() as baglanti:
+            s = baglanti.execute("SELECT * FROM sahiplendirmeler WHERE islem_id = ?", (islem_id,)).fetchone()
+            if not s:
+                raise ValueError("Sahiplendirme kaydi bulunamadi.")
+        islem = Sahiplendirme(s["hayvan_id"], s["basvuran_id"], s["calisan_id"], s["basvuru_tarihi"], s["onay_durumu"], s["notlar"], s["islem_id"])
+        hayvan = self.hayvan_getir(islem.hayvan_id)
+        basvuran = self.basvuran_getir(islem.basvuran_id)
+        mesaj = islem.onayla(hayvan, basvuran, calisan_id=calisan_id)
+        with self._baglan() as baglanti:
+            baglanti.execute("UPDATE sahiplendirmeler SET onay_durumu = ?, calisan_id = ? WHERE islem_id = ?", (islem.onay_durumu, islem.calisan_id, islem.islem_id))
+            baglanti.execute("UPDATE hayvanlar SET durum = ? WHERE hayvan_id = ?", (hayvan.durum, hayvan.hayvan_id))
+        return mesaj
+
+    def sahiplendirme_reddet(self, islem_id, neden=""):
+        with self._baglan() as baglanti:
+            s = baglanti.execute("SELECT * FROM sahiplendirmeler WHERE islem_id = ?", (islem_id,)).fetchone()
+            if not s:
+                raise ValueError("Sahiplendirme kaydi bulunamadi.")
+        islem = Sahiplendirme(s["hayvan_id"], s["basvuran_id"], s["calisan_id"], s["basvuru_tarihi"], s["onay_durumu"], s["notlar"], s["islem_id"])
+        mesaj = islem.reddet(neden)
+        with self._baglan() as baglanti:
+            baglanti.execute("UPDATE sahiplendirmeler SET onay_durumu = ?, notlar = ? WHERE islem_id = ?", (islem.onay_durumu, islem.notlar, islem.islem_id))
+        return mesaj
+
+    def sahiplendirme_sil(self, islem_id):
+        with self._baglan() as baglanti:
+            baglanti.execute("DELETE FROM sahiplendirmeler WHERE islem_id = ?", (islem_id,))
+
+    def ozet_istatistikler(self):
+        with self._baglan() as baglanti:
+            return {
+                "barinakta": baglanti.execute("SELECT COUNT(*) FROM hayvanlar WHERE durum = 'Barinakta'").fetchone()[0],
+                "sahiplendirilen": baglanti.execute("SELECT COUNT(*) FROM hayvanlar WHERE durum = 'Sahiplendirildi'").fetchone()[0],
+                "kafes_sayisi": baglanti.execute("SELECT COUNT(*) FROM kafesler").fetchone()[0],
+                "calisan_sayisi": baglanti.execute("SELECT COUNT(*) FROM calisanlar").fetchone()[0],
+                "bekleyen": baglanti.execute("SELECT COUNT(*) FROM sahiplendirmeler WHERE onay_durumu = 'Beklemede'").fetchone()[0],
+            }
