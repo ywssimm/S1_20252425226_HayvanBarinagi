@@ -2,23 +2,35 @@ import sqlite3
 import tkinter as tk
 from tkinter import messagebox, ttk
 
+import customtkinter as ctk
+
 from models.basvuran import Basvuran
 from models.calisan import Calisan
 from models.hayvan import Hamster, Kedi, Kopek, Kus
 from models.kafes import Kafes
 from models.sahiplendirme import Sahiplendirme
 
+ctk.set_appearance_mode("light")
 
-class AnaPencere(tk.Tk):
-    """Hayvan Barinagi Sahiplendirme Sistemi 5 sekmeli masaustu arayuzu."""
+
+class AnaPencere(ctk.CTk):
+    """Hayvan Barinagi Sahiplendirme Sistemi 5 sekmeli CustomTkinter arayuzu."""
+
+    PEMBE_ARKA = "#FAF1F4"
+    PEMBE_KART = "#FFFFFF"
+    PEMBE_ANA = "#B86B82"
+    PEMBE_KOYU = "#9E4F69"
+    PEMBE_ACIK = "#F4E4EA"
+    PEMBE_KENAR = "#E6C7D2"
+    YAZI_KOYU = "#3B1D26"
 
     def __init__(self, veritabani):
         super().__init__()
         self.vt = veritabani
         self.title("Hayvan Barinagi Sahiplendirme ve Yonetim Sistemi")
-        self.geometry("1220x740")
-        self.minsize(1080, 660)
-        self.configure(bg="#FAF1F4")
+        self.geometry("1260x760")
+        self.minsize(1100, 680)
+        self.configure(fg_color=self.PEMBE_ARKA)
 
         self.secili_hayvan_id = None
         self.secili_kafes_id = None
@@ -31,48 +43,49 @@ class AnaPencere(tk.Tk):
         self._sahiplendirme_hayvan_harita = {}
         self._sahiplendirme_basvuran_harita = {}
 
-        self._stil_ayarla()
+        self._tablo_stili_ayarla()
         self._ust_panel_olustur()
         self._sekmeleri_olustur()
         self.tum_verileri_yenile()
 
-    def _stil_ayarla(self):
+    def _tablo_stili_ayarla(self):
         stil = ttk.Style(self)
         stil.theme_use("clam")
-        stil.configure("TNotebook", background="#FAF1F4", borderwidth=0)
-        stil.configure("TNotebook.Tab", font=("Segoe UI", 10, "bold"), padding=(14, 8), background="#EEDAE1",
-                       foreground="#5C2D3D")
-        stil.map("TNotebook.Tab", background=[("selected", "#FFFFFF")], foreground=[("selected", "#9E4F69")])
-        stil.configure("Treeview", rowheight=26, font=("Segoe UI", 9), background="#FFFFFF", fieldbackground="#FFFFFF")
-        stil.map("Treeview", background=[("selected", "#E8C6D1")], foreground=[("selected", "#3B1D26")])
-        stil.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"), background="#B86B82", foreground="white")
-        stil.map("Treeview.Heading", background=[("active", "#A3586F")])
-        stil.configure("TLabelframe", background="#FFFFFF")
-        stil.configure("TLabelframe.Label", font=("Segoe UI", 10, "bold"), foreground="#9E4F69", background="#FFFFFF")
-        stil.configure("TFrame", background="#FAF1F4")
-        stil.configure("Card.TFrame", background="#FFFFFF")
-        stil.configure("TLabel", background="#FFFFFF", font=("Segoe UI", 9), foreground="#3B1D26")
-        stil.configure("TCheckbutton", background="#FFFFFF", font=("Segoe UI", 9), foreground="#3B1D26")
-        stil.configure("TButton", font=("Segoe UI", 9), padding=(8, 5), background="#F2DFE6", foreground="#4A2230")
-        stil.map("TButton", background=[("active", "#E5C5D0")])
-        stil.configure("Primary.TButton", font=("Segoe UI", 9, "bold"), padding=(10, 6), background="#C97C93",
-                       foreground="white")
-        stil.map("Primary.TButton", background=[("active", "#B86B82")])
+        stil.configure(
+            "Treeview",
+            rowheight=28,
+            font=("Segoe UI", 10),
+            background="#FFFFFF",
+            fieldbackground="#FFFFFF",
+            foreground=self.YAZI_KOYU,
+            borderwidth=0,
+        )
+        stil.map(
+            "Treeview",
+            background=[("selected", "#E8C6D1")],
+            foreground=[("selected", self.YAZI_KOYU)],
+        )
+        stil.configure(
+            "Treeview.Heading",
+            font=("Segoe UI", 10, "bold"),
+            background=self.PEMBE_ANA,
+            foreground="white",
+            relief="flat",
+        )
+        stil.map("Treeview.Heading", background=[("active", self.PEMBE_KOYU)])
 
     def _ust_panel_olustur(self):
-        ust = tk.Frame(self, bg="#B86B82", pady=13, padx=16)
+        ust = ctk.CTkFrame(self, fg_color=self.PEMBE_ANA, corner_radius=0, height=56)
         ust.pack(fill="x")
-
-        tk.Label(
+        ctk.CTkLabel(
             ust,
             text="Hayvan Barinagi Sahiplendirme ve Yonetim Sistemi",
-            font=("Segoe UI", 15, "bold"),
-            fg="white",
-            bg="#B86B82",
-        ).pack(side="left")
+            font=("Segoe UI", 20, "bold"),
+            text_color="white",
+        ).pack(side="left", padx=20, pady=12)
 
-        ozet_cerceve = tk.Frame(self, bg="#FAF1F4", pady=8, padx=16)
-        ozet_cerceve.pack(fill="x")
+        ozet_cerceve = ctk.CTkFrame(self, fg_color="transparent")
+        ozet_cerceve.pack(fill="x", padx=16, pady=(10, 4))
 
         self.ozet_etiketleri = {}
         kartlar = [
@@ -83,29 +96,40 @@ class AnaPencere(tk.Tk):
             ("bekleyen", "Bekleyen Basvuru", "#C97A63"),
         ]
         for anahtar, baslik, renk in kartlar:
-            kart = tk.Frame(ozet_cerceve, bg="#FFF9FB", highlightbackground="#E5C5D0", highlightthickness=1, padx=14,
-                            pady=8)
+            kart = ctk.CTkFrame(
+                ozet_cerceve,
+                fg_color="#FFF9FB",
+                border_color=self.PEMBE_KENAR,
+                border_width=1,
+                corner_radius=12,
+            )
             kart.pack(side="left", expand=True, fill="x", padx=5)
-            tk.Label(kart, text=baslik, font=("Segoe UI", 9), fg="#6B4854", bg="#FFF9FB").pack(anchor="w")
-            deger_lbl = tk.Label(kart, text="0", font=("Segoe UI", 16, "bold"), fg=renk, bg="#FFF9FB")
-            deger_lbl.pack(anchor="w")
+            ctk.CTkLabel(kart, text=baslik, font=("Segoe UI", 12), text_color="#6B4854").pack(
+                anchor="w", padx=14, pady=(8, 0)
+            )
+            deger_lbl = ctk.CTkLabel(kart, text="0", font=("Segoe UI", 22, "bold"), text_color=renk)
+            deger_lbl.pack(anchor="w", padx=14, pady=(0, 8))
             self.ozet_etiketleri[anahtar] = deger_lbl
 
     def _sekmeleri_olustur(self):
-        self.notebook = ttk.Notebook(self)
-        self.notebook.pack(fill="both", expand=True, padx=14, pady=(0, 12))
+        self.tabview = ctk.CTkTabview(
+            self,
+            fg_color=self.PEMBE_ARKA,
+            segmented_button_fg_color="#EEDAE1",
+            segmented_button_selected_color=self.PEMBE_ANA,
+            segmented_button_selected_hover_color=self.PEMBE_KOYU,
+            segmented_button_unselected_color="#EEDAE1",
+            segmented_button_unselected_hover_color="#E5C5D0",
+            text_color="#4A2230",
+            corner_radius=12,
+        )
+        self.tabview.pack(fill="both", expand=True, padx=16, pady=(0, 14))
 
-        self.sekme_hayvan = ttk.Frame(self.notebook)
-        self.sekme_kafes = ttk.Frame(self.notebook)
-        self.sekme_calisan = ttk.Frame(self.notebook)
-        self.sekme_basvuran = ttk.Frame(self.notebook)
-        self.sekme_sahiplendirme = ttk.Frame(self.notebook)
-
-        self.notebook.add(self.sekme_hayvan, text="1. Hayvanlar")
-        self.notebook.add(self.sekme_kafes, text="2. Kafesler")
-        self.notebook.add(self.sekme_calisan, text="3. Calisanlar")
-        self.notebook.add(self.sekme_basvuran, text="4. Basvuranlar")
-        self.notebook.add(self.sekme_sahiplendirme, text="5. Sahiplendirme")
+        self.sekme_hayvan = self.tabview.add("1. Hayvanlar")
+        self.sekme_kafes = self.tabview.add("2. Kafesler")
+        self.sekme_calisan = self.tabview.add("3. Calisanlar")
+        self.sekme_basvuran = self.tabview.add("4. Basvuranlar")
+        self.sekme_sahiplendirme = self.tabview.add("5. Sahiplendirme")
 
         self._hayvan_sekmesi_kur()
         self._kafes_sekmesi_kur()
@@ -113,18 +137,64 @@ class AnaPencere(tk.Tk):
         self._basvuran_sekmesi_kur()
         self._sahiplendirme_sekmesi_kur()
 
+    def _buton_grubu_ekle(self, parent, ekle_cmd, guncelle_cmd, sil_cmd, temizle_cmd):
+        cerceve = ctk.CTkFrame(parent, fg_color="transparent")
+        cerceve.pack(fill="x", padx=12, pady=(10, 12))
+        ctk.CTkButton(cerceve, text="Ekle", fg_color=self.PEMBE_ANA, hover_color=self.PEMBE_KOYU, command=ekle_cmd, width=72).pack(side="left", expand=True, padx=2)
+        ctk.CTkButton(cerceve, text="Guncelle", fg_color=self.PEMBE_ACIK, hover_color=self.PEMBE_KENAR, text_color=self.YAZI_KOYU, command=guncelle_cmd, width=72).pack(side="left", expand=True, padx=2)
+        ctk.CTkButton(cerceve, text="Sil", fg_color=self.PEMBE_ACIK, hover_color=self.PEMBE_KENAR, text_color=self.YAZI_KOYU, command=sil_cmd, width=60).pack(side="left", expand=True, padx=2)
+        ctk.CTkButton(cerceve, text="Temizle", fg_color=self.PEMBE_ACIK, hover_color=self.PEMBE_KENAR, text_color=self.YAZI_KOYU, command=temizle_cmd, width=72).pack(side="left", expand=True, padx=2)
+
+    def _alan_ekle(self, parent, etiket, widget_tipi, degisken, secenekler=None, komut=None):
+        satir = ctk.CTkFrame(parent, fg_color="transparent")
+        satir.pack(fill="x", padx=12, pady=4)
+        ctk.CTkLabel(satir, text=etiket, width=95, anchor="w", text_color=self.YAZI_KOYU).pack(side="left")
+        if widget_tipi == "entry":
+            w = ctk.CTkEntry(satir, textvariable=degisken, border_color=self.PEMBE_KENAR, fg_color="#FFFDFD", text_color=self.YAZI_KOYU)
+        else:
+            w = ctk.CTkOptionMenu(
+                satir,
+                variable=degisken,
+                values=secenekler or ["Yok"],
+                command=komut,
+                fg_color=self.PEMBE_ACIK,
+                button_color=self.PEMBE_ANA,
+                button_hover_color=self.PEMBE_KOYU,
+                text_color=self.YAZI_KOYU,
+                dropdown_fg_color="#FFFFFF",
+                dropdown_text_color=self.YAZI_KOYU,
+            )
+        w.pack(side="right", fill="x", expand=True)
+        return w
+
+    def _tablo_olustur(self, parent, sutunlar, basliklar):
+        cerceve = ctk.CTkFrame(parent, fg_color=self.PEMBE_KART, border_color=self.PEMBE_KENAR, border_width=1, corner_radius=12)
+        cerceve.pack(fill="both", expand=True)
+        tablo = ttk.Treeview(cerceve, columns=sutunlar, show="headings")
+        for s, b, g, orta in basliklar:
+            tablo.heading(s, text=b)
+            tablo.column(s, width=g, anchor="center" if orta else "w")
+        kaydir = ttk.Scrollbar(cerceve, orient="vertical", command=tablo.yview)
+        tablo.configure(yscrollcommand=kaydir.set)
+        tablo.pack(side="left", fill="both", expand=True, padx=(8, 0), pady=8)
+        kaydir.pack(side="right", fill="y", padx=(0, 6), pady=8)
+        return tablo
+
     # ==================== 1. HAYVANLAR SEKMESI ====================
     def _hayvan_sekmesi_kur(self):
-        sol = ttk.LabelFrame(self.sekme_hayvan, text="Hayvan Bilgileri", padding=12)
-        sol.pack(side="left", fill="y", padx=(8, 6), pady=8)
+        sol = ctk.CTkFrame(self.sekme_hayvan, fg_color=self.PEMBE_KART, border_color=self.PEMBE_KENAR, border_width=1, corner_radius=12, width=340)
+        sol.pack(side="left", fill="y", padx=(4, 8), pady=6)
+        sol.pack_propagate(False)
+
+        ctk.CTkLabel(sol, text="Hayvan Bilgileri", font=("Segoe UI", 14, "bold"), text_color=self.PEMBE_KOYU).pack(anchor="w", padx=12, pady=(10, 6))
 
         self.h_ad = tk.StringVar()
         self.h_tur = tk.StringVar(value="Kedi")
         self.h_yas = tk.StringVar(value="1")
         self.h_cinsiyet = tk.StringVar(value="Disi")
         self.h_durum = tk.StringVar(value="Barinakta")
-        self.h_kafes = tk.StringVar()
-        self.h_calisan = tk.StringVar()
+        self.h_kafes = tk.StringVar(value="Yok")
+        self.h_calisan = tk.StringVar(value="Yok")
         self.h_asi = tk.BooleanVar(value=True)
         self.h_kisir = tk.BooleanVar(value=False)
         self.h_ev_ici = tk.BooleanVar(value=True)
@@ -133,95 +203,64 @@ class AnaPencere(tk.Tk):
         self.h_gece = tk.BooleanVar(value=True)
         self.h_konusma = tk.BooleanVar(value=False)
 
-        alanlar = [
-            ("Ad:", ttk.Entry(sol, textvariable=self.h_ad, width=26)),
-            ("Tur:", ttk.Combobox(sol, textvariable=self.h_tur, values=("Kedi", "Kopek", "Hamster", "Kus"), state="readonly", width=24)),
-            ("Yas:", ttk.Entry(sol, textvariable=self.h_yas, width=26)),
-            ("Cinsiyet:", ttk.Combobox(sol, textvariable=self.h_cinsiyet, values=("Disi", "Erkek"), state="readonly", width=24)),
-            ("Durum:", ttk.Combobox(sol, textvariable=self.h_durum, values=("Barinakta", "Rezerve", "Sahiplendirildi"), state="readonly", width=24)),
-        ]
-        for i, (etiket, widget) in enumerate(alanlar):
-            ttk.Label(sol, text=etiket).grid(row=i, column=0, sticky="w", pady=3)
-            widget.grid(row=i, column=1, sticky="ew", pady=3, padx=(6, 0))
-            if etiket == "Tur:":
-                widget.bind("<<ComboboxSelected>>", lambda _e: self._tur_ozel_alanlari_guncelle())
+        self._alan_ekle(sol, "Ad:", "entry", self.h_ad)
+        self._alan_ekle(sol, "Tur:", "menu", self.h_tur, ["Kedi", "Kopek", "Hamster", "Kus"], komut=lambda _v: self._tur_ozel_alanlari_guncelle())
+        self._alan_ekle(sol, "Yas:", "entry", self.h_yas)
+        self._alan_ekle(sol, "Cinsiyet:", "menu", self.h_cinsiyet, ["Disi", "Erkek"])
+        self._alan_ekle(sol, "Durum:", "menu", self.h_durum, ["Barinakta", "Rezerve", "Sahiplendirildi"])
+        self.h_kafes_cb = self._alan_ekle(sol, "Kafes:", "menu", self.h_kafes, ["Yok"])
+        self.h_calisan_cb = self._alan_ekle(sol, "Sorumlu:", "menu", self.h_calisan, ["Yok"])
 
-        ttk.Label(sol, text="Kafes:").grid(row=5, column=0, sticky="w", pady=3)
-        self.h_kafes_cb = ttk.Combobox(sol, textvariable=self.h_kafes, state="readonly", width=24)
-        self.h_kafes_cb.grid(row=5, column=1, sticky="ew", pady=3, padx=(6, 0))
+        ctk.CTkCheckBox(sol, text="Zorunlu Asilar Tamam", variable=self.h_asi, fg_color=self.PEMBE_ANA, hover_color=self.PEMBE_KOYU, text_color=self.YAZI_KOYU).pack(anchor="w", padx=12, pady=6)
 
-        ttk.Label(sol, text="Sorumlu:").grid(row=6, column=0, sticky="w", pady=3)
-        self.h_calisan_cb = ttk.Combobox(sol, textvariable=self.h_calisan, state="readonly", width=24)
-        self.h_calisan_cb.grid(row=6, column=1, sticky="ew", pady=3, padx=(6, 0))
-
-        ttk.Checkbutton(sol, text="Zorunlu Asilar Tamam", variable=self.h_asi).grid(row=7, column=0, columnspan=2, sticky="w", pady=4)
-
-        self.tur_ozel_frame = ttk.LabelFrame(sol, text="Ture Ozel Ozellikler", padding=8)
-        self.tur_ozel_frame.grid(row=8, column=0, columnspan=2, sticky="ew", pady=6)
+        self.tur_ozel_frame = ctk.CTkFrame(sol, fg_color="#FFF7FA", border_color=self.PEMBE_KENAR, border_width=1, corner_radius=8)
+        self.tur_ozel_frame.pack(fill="x", padx=12, pady=4)
         self._tur_ozel_alanlari_guncelle()
 
-        btn_frame = ttk.Frame(sol, style="Card.TFrame")
-        btn_frame.grid(row=9, column=0, columnspan=2, pady=(10, 0), sticky="ew")
-        ttk.Button(btn_frame, text="Ekle", style="Primary.TButton", command=self._hayvan_ekle).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn_frame, text="Guncelle", command=self._hayvan_guncelle).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn_frame, text="Sil", command=self._hayvan_sil).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn_frame, text="Temizle", command=self._hayvan_form_temizle).pack(side="left", expand=True, fill="x", padx=2)
+        self._buton_grubu_ekle(sol, self._hayvan_ekle, self._hayvan_guncelle, self._hayvan_sil, self._hayvan_form_temizle)
 
-        sag = ttk.Frame(self.sekme_hayvan)
-        sag.pack(side="right", fill="both", expand=True, padx=(6, 8), pady=8)
+        sag = ctk.CTkFrame(self.sekme_hayvan, fg_color="transparent")
+        sag.pack(side="right", fill="both", expand=True, padx=(4, 4), pady=6)
 
-        filtre = tk.Frame(sag, bg="white", padx=8, pady=6)
-        filtre.pack(fill="x", pady=(0, 6))
+        filtre = ctk.CTkFrame(sag, fg_color=self.PEMBE_KART, border_color=self.PEMBE_KENAR, border_width=1, corner_radius=10)
+        filtre.pack(fill="x", pady=(0, 8))
         self.f_tur = tk.StringVar(value="Tumu")
         self.f_durum = tk.StringVar(value="Tumu")
-        ttk.Label(filtre, text="Tur Filtresi:").pack(side="left")
-        f_tur_cb = ttk.Combobox(filtre, textvariable=self.f_tur, values=("Tumu", "Kedi", "Kopek", "Hamster", "Kus"), state="readonly", width=12)
-        f_tur_cb.pack(side="left", padx=(4, 12))
-        f_tur_cb.bind("<<ComboboxSelected>>", lambda _e: self._hayvanlari_tabloya_yukle())
+        ctk.CTkLabel(filtre, text="Tur Filtresi:", text_color=self.YAZI_KOYU).pack(side="left", padx=(12, 6), pady=8)
+        ctk.CTkOptionMenu(filtre, variable=self.f_tur, values=["Tumu", "Kedi", "Kopek", "Hamster", "Kus"], command=lambda _v: self._hayvanlari_tabloya_yukle(), fg_color=self.PEMBE_ACIK, button_color=self.PEMBE_ANA, text_color=self.YAZI_KOYU, width=120).pack(side="left", padx=4)
+        ctk.CTkLabel(filtre, text="Durum:", text_color=self.YAZI_KOYU).pack(side="left", padx=(14, 6))
+        ctk.CTkOptionMenu(filtre, variable=self.f_durum, values=["Tumu", "Barinakta", "Rezerve", "Sahiplendirildi"], command=lambda _v: self._hayvanlari_tabloya_yukle(), fg_color=self.PEMBE_ACIK, button_color=self.PEMBE_ANA, text_color=self.YAZI_KOYU, width=140).pack(side="left", padx=4)
 
-        ttk.Label(filtre, text="Durum:").pack(side="left")
-        f_durum_cb = ttk.Combobox(filtre, textvariable=self.f_durum, values=("Tumu", "Barinakta", "Rezerve", "Sahiplendirildi"), state="readonly", width=15)
-        f_durum_cb.pack(side="left", padx=4)
-        f_durum_cb.bind("<<ComboboxSelected>>", lambda _e: self._hayvanlari_tabloya_yukle())
-
-        sutunlar = ("id", "ad", "tur", "yas", "cinsiyet", "asi", "durum", "kafes", "calisan")
-        self.hayvan_tablo = ttk.Treeview(sag, columns=sutunlar, show="headings")
-        basliklar = [("id", "ID", 45), ("ad", "Ad", 100), ("tur", "Tur", 75), ("yas", "Yas", 45), ("cinsiyet", "Cinsiyet", 70), ("asi", "Asi", 65), ("durum", "Durum", 105), ("kafes", "Kafes", 75), ("calisan", "Sorumlu Calisan", 145)]
-        for s, b, g in basliklar:
-            self.hayvan_tablo.heading(s, text=b)
-            self.hayvan_tablo.column(s, width=g, anchor="center" if s in ("id", "yas", "asi") else "w")
-        self.hayvan_tablo.pack(fill="both", expand=True)
+        self.hayvan_tablo = self._tablo_olustur(
+            sag,
+            ("id", "ad", "tur", "yas", "cinsiyet", "asi", "durum", "kafes", "calisan"),
+            [("id", "ID", 45, True), ("ad", "Ad", 100, False), ("tur", "Tur", 75, False), ("yas", "Yas", 45, True), ("cinsiyet", "Cinsiyet", 70, False), ("asi", "Asi", 65, True), ("durum", "Durum", 105, False), ("kafes", "Kafes", 75, False), ("calisan", "Sorumlu Calisan", 150, False)],
+        )
         self.hayvan_tablo.bind("<<TreeviewSelect>>", self._hayvan_secildi)
 
     def _tur_ozel_alanlari_guncelle(self):
         for w in self.tur_ozel_frame.winfo_children():
             w.destroy()
+        ctk.CTkLabel(self.tur_ozel_frame, text="Ture Ozel Ozellikler", font=("Segoe UI", 11, "bold"), text_color=self.PEMBE_KOYU).pack(anchor="w", padx=10, pady=(6, 4))
         tur = self.h_tur.get()
         if tur == "Kedi":
-            ttk.Checkbutton(self.tur_ozel_frame, text="Kisirlastirildi", variable=self.h_kisir).pack(anchor="w")
-            ttk.Checkbutton(self.tur_ozel_frame, text="Ev Ici Uyumlu", variable=self.h_ev_ici).pack(anchor="w")
+            ctk.CTkCheckBox(self.tur_ozel_frame, text="Kisirlastirildi", variable=self.h_kisir, fg_color=self.PEMBE_ANA, hover_color=self.PEMBE_KOYU, text_color=self.YAZI_KOYU).pack(anchor="w", padx=10, pady=3)
+            ctk.CTkCheckBox(self.tur_ozel_frame, text="Ev Ici Uyumlu", variable=self.h_ev_ici, fg_color=self.PEMBE_ANA, hover_color=self.PEMBE_KOYU, text_color=self.YAZI_KOYU).pack(anchor="w", padx=10, pady=(3, 8))
         elif tur == "Kopek":
-            ttk.Label(self.tur_ozel_frame, text="Boyut:").pack(anchor="w")
-            ttk.Combobox(self.tur_ozel_frame, textvariable=self.h_boyut, values=("Kucuk", "Orta", "Buyuk"), state="readonly", width=22).pack(fill="x", pady=2)
-            ttk.Label(self.tur_ozel_frame, text="Egitim Durumu:").pack(anchor="w")
-            ttk.Entry(self.tur_ozel_frame, textvariable=self.h_egitim, width=24).pack(fill="x", pady=2)
+            self._alan_ekle(self.tur_ozel_frame, "Boyut:", "menu", self.h_boyut, ["Kucuk", "Orta", "Buyuk"])
+            self._alan_ekle(self.tur_ozel_frame, "Egitim:", "entry", self.h_egitim)
         elif tur == "Hamster":
-            ttk.Checkbutton(self.tur_ozel_frame, text="Gece Aktif", variable=self.h_gece).pack(anchor="w")
+            ctk.CTkCheckBox(self.tur_ozel_frame, text="Gece Aktif", variable=self.h_gece, fg_color=self.PEMBE_ANA, hover_color=self.PEMBE_KOYU, text_color=self.YAZI_KOYU).pack(anchor="w", padx=10, pady=(3, 8))
         elif tur == "Kus":
-            ttk.Checkbutton(self.tur_ozel_frame, text="Konusma Yetenegi Var", variable=self.h_konusma).pack(anchor="w")
+            ctk.CTkCheckBox(self.tur_ozel_frame, text="Konusma Yetenegi Var", variable=self.h_konusma, fg_color=self.PEMBE_ANA, hover_color=self.PEMBE_KOYU, text_color=self.YAZI_KOYU).pack(anchor="w", padx=10, pady=(3, 8))
 
     def _formdan_hayvan_nesnesi(self, hayvan_id=None):
         tur = self.h_tur.get()
-        kafes_id = self._kafes_harita.get(self.h_kafes.get())
-        calisan_id = self._calisan_harita.get(self.h_calisan.get())
         ortak = dict(
-            ad=self.h_ad.get(),
-            yas=self.h_yas.get(),
-            cinsiyet=self.h_cinsiyet.get(),
-            asi_tamam=self.h_asi.get(),
-            durum=self.h_durum.get(),
-            kafes_id=kafes_id,
-            sorumlu_calisan_id=calisan_id,
+            ad=self.h_ad.get(), yas=self.h_yas.get(), cinsiyet=self.h_cinsiyet.get(),
+            asi_tamam=self.h_asi.get(), durum=self.h_durum.get(),
+            kafes_id=self._kafes_harita.get(self.h_kafes.get()),
+            sorumlu_calisan_id=self._calisan_harita.get(self.h_calisan.get()),
             hayvan_id=hayvan_id,
         )
         if tur == "Kedi":
@@ -234,11 +273,11 @@ class AnaPencere(tk.Tk):
 
     def _hayvan_ekle(self):
         try:
-            hayvan = self._formdan_hayvan_nesnesi()
-            self.vt.hayvan_ekle(hayvan)
+            h = self._formdan_hayvan_nesnesi()
+            self.vt.hayvan_ekle(h)
             self._hayvan_form_temizle()
             self.tum_verileri_yenile()
-            messagebox.showinfo("Basarili", f"{hayvan.ad} barinak envanterine eklendi.")
+            messagebox.showinfo("Basarili", f"{h.ad} barinak envanterine eklendi.")
         except (ValueError, sqlite3.Error) as hata:
             messagebox.showerror("Hata", str(hata))
 
@@ -247,8 +286,8 @@ class AnaPencere(tk.Tk):
             messagebox.showwarning("Uyari", "Guncellemek icin tablodan bir hayvan secin.")
             return
         try:
-            hayvan = self._formdan_hayvan_nesnesi(hayvan_id=self.secili_hayvan_id)
-            self.vt.hayvan_guncelle(hayvan)
+            h = self._formdan_hayvan_nesnesi(hayvan_id=self.secili_hayvan_id)
+            self.vt.hayvan_guncelle(h)
             self._hayvan_form_temizle()
             self.tum_verileri_yenile()
             messagebox.showinfo("Basarili", "Hayvan kaydi guncellendi.")
@@ -259,24 +298,20 @@ class AnaPencere(tk.Tk):
         if not self.secili_hayvan_id:
             messagebox.showwarning("Uyari", "Silmek icin tablodan bir hayvan secin.")
             return
-        if not messagebox.askyesno("Onay", "Secili hayvan kaydini silmek istiyor musunuz?"):
-            return
-        try:
-            self.vt.hayvan_sil(self.secili_hayvan_id)
-            self._hayvan_form_temizle()
-            self.tum_verileri_yenile()
-            messagebox.showinfo("Basarili", "Hayvan kaydi silindi.")
-        except sqlite3.IntegrityError:
-            messagebox.showerror("Hata", "Bu hayvanin sahiplendirme kaydi oldugu icin silinemez.")
-        except sqlite3.Error as hata:
-            messagebox.showerror("Hata", str(hata))
+        if messagebox.askyesno("Onay", "Secili hayvan kaydini silmek istiyor musunuz?"):
+            try:
+                self.vt.hayvan_sil(self.secili_hayvan_id)
+                self._hayvan_form_temizle()
+                self.tum_verileri_yenile()
+                messagebox.showinfo("Basarili", "Hayvan kaydi silindi.")
+            except sqlite3.IntegrityError:
+                messagebox.showerror("Hata", "Bu hayvanin sahiplendirme kaydi oldugu icin silinemez.")
 
-    def _hayvan_secildi(self, _event):
+    def _hayvan_secildi(self, _e):
         secim = self.hayvan_tablo.selection()
         if not secim:
             return
-        hayvan_id = int(self.hayvan_tablo.item(secim[0])["values"][0])
-        h = self.vt.hayvan_getir(hayvan_id)
+        h = self.vt.hayvan_getir(int(self.hayvan_tablo.item(secim[0])["values"][0]))
         if not h:
             return
         self.secili_hayvan_id = h.hayvan_id
@@ -314,46 +349,38 @@ class AnaPencere(tk.Tk):
 
     # ==================== 2. KAFESLER SEKMESI ====================
     def _kafes_sekmesi_kur(self):
-        sol = ttk.LabelFrame(self.sekme_kafes, text="Kafes Bilgileri", padding=12)
-        sol.pack(side="left", fill="y", padx=(8, 6), pady=8)
+        sol = ctk.CTkFrame(self.sekme_kafes, fg_color=self.PEMBE_KART, border_color=self.PEMBE_KENAR, border_width=1, corner_radius=12, width=340)
+        sol.pack(side="left", fill="y", padx=(4, 8), pady=6)
+        sol.pack_propagate(False)
+        ctk.CTkLabel(sol, text="Kafes Bilgileri", font=("Segoe UI", 14, "bold"), text_color=self.PEMBE_KOYU).pack(anchor="w", padx=12, pady=(10, 6))
 
         self.k_no = tk.StringVar()
         self.k_tur = tk.StringVar(value="Kedi")
         self.k_kapasite = tk.StringVar(value="4")
         self.k_aciklama = tk.StringVar()
 
-        for i, (et, w) in enumerate([
-            ("Kafes No:", ttk.Entry(sol, textvariable=self.k_no, width=25)),
-            ("Uygun Tur:", ttk.Combobox(sol, textvariable=self.k_tur, values=("Kedi", "Kopek", "Hamster", "Kus"), state="readonly", width=23)),
-            ("Kapasite:", ttk.Entry(sol, textvariable=self.k_kapasite, width=25)),
-            ("Aciklama:", ttk.Entry(sol, textvariable=self.k_aciklama, width=25)),
-        ]):
-            ttk.Label(sol, text=et).grid(row=i, column=0, sticky="w", pady=4)
-            w.grid(row=i, column=1, sticky="ew", pady=4, padx=(6, 0))
+        self._alan_ekle(sol, "Kafes No:", "entry", self.k_no)
+        self._alan_ekle(sol, "Uygun Tur:", "menu", self.k_tur, ["Kedi", "Kopek", "Hamster", "Kus"])
+        self._alan_ekle(sol, "Kapasite:", "entry", self.k_kapasite)
+        self._alan_ekle(sol, "Aciklama:", "entry", self.k_aciklama)
+        self._buton_grubu_ekle(sol, self._kafes_ekle, self._kafes_guncelle, self._kafes_sil, self._kafes_form_temizle)
 
-        btn = ttk.Frame(sol, style="Card.TFrame")
-        btn.grid(row=4, column=0, columnspan=2, pady=(12, 0), sticky="ew")
-        ttk.Button(btn, text="Ekle", style="Primary.TButton", command=self._kafes_ekle).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn, text="Guncelle", command=self._kafes_guncelle).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn, text="Sil", command=self._kafes_sil).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn, text="Temizle", command=self._kafes_form_temizle).pack(side="left", expand=True, fill="x", padx=2)
-
-        sag = ttk.Frame(self.sekme_kafes)
-        sag.pack(side="right", fill="both", expand=True, padx=(6, 8), pady=8)
-        self.kafes_tablo = ttk.Treeview(sag, columns=("id", "no", "tur", "doluluk", "bos", "aciklama"), show="headings")
-        for s, b, g in [("id", "ID", 45), ("no", "Kafes No", 95), ("tur", "Uygun Tur", 95), ("doluluk", "Mevcut / Kapasite", 130), ("bos", "Bos Yer", 80), ("aciklama", "Aciklama", 280)]:
-            self.kafes_tablo.heading(s, text=b)
-            self.kafes_tablo.column(s, width=g, anchor="center" if s in ("id", "doluluk", "bos") else "w")
-        self.kafes_tablo.pack(fill="both", expand=True)
+        sag = ctk.CTkFrame(self.sekme_kafes, fg_color="transparent")
+        sag.pack(side="right", fill="both", expand=True, padx=(4, 4), pady=6)
+        self.kafes_tablo = self._tablo_olustur(
+            sag,
+            ("id", "no", "tur", "doluluk", "bos", "aciklama"),
+            [("id", "ID", 45, True), ("no", "Kafes No", 95, False), ("tur", "Uygun Tur", 95, False), ("doluluk", "Mevcut / Kapasite", 130, True), ("bos", "Bos Yer", 80, True), ("aciklama", "Aciklama", 280, False)],
+        )
         self.kafes_tablo.bind("<<TreeviewSelect>>", self._kafes_secildi)
 
     def _kafes_ekle(self):
         try:
-            kafes = Kafes(self.k_no.get(), self.k_tur.get(), self.k_kapasite.get(), self.k_aciklama.get())
-            self.vt.kafes_ekle(kafes)
+            k = Kafes(self.k_no.get(), self.k_tur.get(), self.k_kapasite.get(), self.k_aciklama.get())
+            self.vt.kafes_ekle(k)
             self._kafes_form_temizle()
             self.tum_verileri_yenile()
-            messagebox.showinfo("Basarili", f"{kafes.kafes_no} kafesi eklendi.")
+            messagebox.showinfo("Basarili", f"{k.kafes_no} kafesi eklendi.")
         except sqlite3.IntegrityError:
             messagebox.showerror("Hata", "Bu kafes numarasi zaten kayitli.")
         except (ValueError, sqlite3.Error) as hata:
@@ -364,8 +391,8 @@ class AnaPencere(tk.Tk):
             messagebox.showwarning("Uyari", "Guncellemek icin bir kafes secin.")
             return
         try:
-            kafes = Kafes(self.k_no.get(), self.k_tur.get(), self.k_kapasite.get(), self.k_aciklama.get(), kafes_id=self.secili_kafes_id)
-            self.vt.kafes_guncelle(kafes)
+            k = Kafes(self.k_no.get(), self.k_tur.get(), self.k_kapasite.get(), self.k_aciklama.get(), kafes_id=self.secili_kafes_id)
+            self.vt.kafes_guncelle(k)
             self._kafes_form_temizle()
             self.tum_verileri_yenile()
             messagebox.showinfo("Basarili", "Kafes guncellendi.")
@@ -377,24 +404,20 @@ class AnaPencere(tk.Tk):
             messagebox.showwarning("Uyari", "Silmek icin bir kafes secin.")
             return
         if messagebox.askyesno("Onay", "Secili kafesi silmek istiyor musunuz?"):
-            try:
-                self.vt.kafes_sil(self.secili_kafes_id)
-                self._kafes_form_temizle()
-                self.tum_verileri_yenile()
-                messagebox.showinfo("Basarili", "Kafes silindi.")
-            except sqlite3.Error as hata:
-                messagebox.showerror("Hata", str(hata))
+            self.vt.kafes_sil(self.secili_kafes_id)
+            self._kafes_form_temizle()
+            self.tum_verileri_yenile()
 
-    def _kafes_secildi(self, _event):
+    def _kafes_secildi(self, _e):
         secim = self.kafes_tablo.selection()
         if not secim:
             return
-        degerler = self.kafes_tablo.item(secim[0])["values"]
-        self.secili_kafes_id = int(degerler[0])
-        self.k_no.set(degerler[1])
-        self.k_tur.set(degerler[2])
-        self.k_kapasite.set(str(degerler[3]).split("/")[1].strip())
-        self.k_aciklama.set(degerler[5])
+        d = self.kafes_tablo.item(secim[0])["values"]
+        self.secili_kafes_id = int(d[0])
+        self.k_no.set(d[1])
+        self.k_tur.set(d[2])
+        self.k_kapasite.set(str(d[3]).split("/")[1].strip())
+        self.k_aciklama.set(d[5])
 
     def _kafes_form_temizle(self):
         self.secili_kafes_id = None
@@ -405,39 +428,31 @@ class AnaPencere(tk.Tk):
 
     # ==================== 3. CALISANLAR SEKMESI ====================
     def _calisan_sekmesi_kur(self):
-        sol = ttk.LabelFrame(self.sekme_calisan, text="Calisan ve Mezuniyet Bilgileri", padding=12)
-        sol.pack(side="left", fill="y", padx=(8, 6), pady=8)
+        sol = ctk.CTkFrame(self.sekme_calisan, fg_color=self.PEMBE_KART, border_color=self.PEMBE_KENAR, border_width=1, corner_radius=12, width=340)
+        sol.pack(side="left", fill="y", padx=(4, 8), pady=6)
+        sol.pack_propagate(False)
+        ctk.CTkLabel(sol, text="Calisan ve Mezuniyet", font=("Segoe UI", 14, "bold"), text_color=self.PEMBE_KOYU).pack(anchor="w", padx=12, pady=(10, 6))
 
         self.c_ad = tk.StringVar()
         self.c_gorev = tk.StringVar(value="Veteriner Hekim")
         self.c_mezuniyet = tk.StringVar()
         self.c_tel = tk.StringVar()
-        self.c_tarih = tk.StringVar(value="2026-11-30")
+        self.c_tarih = tk.StringVar(value="2026-12-01")
 
-        for i, (et, w) in enumerate([
-            ("Ad Soyad:", ttk.Entry(sol, textvariable=self.c_ad, width=26)),
-            ("Gorev:", ttk.Combobox(sol, textvariable=self.c_gorev, values=Calisan.GECERLI_GOREVLER, state="readonly", width=24)),
-            ("Mezuniyet:", ttk.Entry(sol, textvariable=self.c_mezuniyet, width=26)),
-            ("Telefon:", ttk.Entry(sol, textvariable=self.c_tel, width=26)),
-            ("Ise Giris:", ttk.Entry(sol, textvariable=self.c_tarih, width=26)),
-        ]):
-            ttk.Label(sol, text=et).grid(row=i, column=0, sticky="w", pady=4)
-            w.grid(row=i, column=1, sticky="ew", pady=4, padx=(6, 0))
+        self._alan_ekle(sol, "Ad Soyad:", "entry", self.c_ad)
+        self._alan_ekle(sol, "Gorev:", "menu", self.c_gorev, list(Calisan.GECERLI_GOREVLER))
+        self._alan_ekle(sol, "Mezuniyet:", "entry", self.c_mezuniyet)
+        self._alan_ekle(sol, "Telefon:", "entry", self.c_tel)
+        self._alan_ekle(sol, "Ise Giris:", "entry", self.c_tarih)
+        self._buton_grubu_ekle(sol, self._calisan_ekle, self._calisan_guncelle, self._calisan_sil, self._calisan_form_temizle)
 
-        btn = ttk.Frame(sol, style="Card.TFrame")
-        btn.grid(row=5, column=0, columnspan=2, pady=(12, 0), sticky="ew")
-        ttk.Button(btn, text="Ekle", style="Primary.TButton", command=self._calisan_ekle).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn, text="Guncelle", command=self._calisan_guncelle).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn, text="Sil", command=self._calisan_sil).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn, text="Temizle", command=self._calisan_form_temizle).pack(side="left", expand=True, fill="x", padx=2)
-
-        sag = ttk.Frame(self.sekme_calisan)
-        sag.pack(side="right", fill="both", expand=True, padx=(6, 8), pady=8)
-        self.calisan_tablo = ttk.Treeview(sag, columns=("id", "ad", "gorev", "mezuniyet", "tel", "tarih"), show="headings")
-        for s, b, g in [("id", "ID", 45), ("ad", "Ad Soyad", 140), ("gorev", "Gorev", 130), ("mezuniyet", "Mezuniyet", 250), ("tel", "Telefon", 105), ("tarih", "Ise Giris", 95)]:
-            self.calisan_tablo.heading(s, text=b)
-            self.calisan_tablo.column(s, width=g, anchor="center" if s in ("id", "tarih") else "w")
-        self.calisan_tablo.pack(fill="both", expand=True)
+        sag = ctk.CTkFrame(self.sekme_calisan, fg_color="transparent")
+        sag.pack(side="right", fill="both", expand=True, padx=(4, 4), pady=6)
+        self.calisan_tablo = self._tablo_olustur(
+            sag,
+            ("id", "ad", "gorev", "mezuniyet", "tel", "tarih"),
+            [("id", "ID", 45, True), ("ad", "Ad Soyad", 140, False), ("gorev", "Gorev", 130, False), ("mezuniyet", "Mezuniyet", 250, False), ("tel", "Telefon", 105, False), ("tarih", "Ise Giris", 95, True)],
+        )
         self.calisan_tablo.bind("<<TreeviewSelect>>", self._calisan_secildi)
 
     def _calisan_ekle(self):
@@ -470,15 +485,11 @@ class AnaPencere(tk.Tk):
             messagebox.showwarning("Uyari", "Silmek icin bir calisan secin.")
             return
         if messagebox.askyesno("Onay", "Secili calisani silmek istiyor musunuz?"):
-            try:
-                self.vt.calisan_sil(self.secili_calisan_id)
-                self._calisan_form_temizle()
-                self.tum_verileri_yenile()
-                messagebox.showinfo("Basarili", "Calisan silindi.")
-            except sqlite3.Error as hata:
-                messagebox.showerror("Hata", str(hata))
+            self.vt.calisan_sil(self.secili_calisan_id)
+            self._calisan_form_temizle()
+            self.tum_verileri_yenile()
 
-    def _calisan_secildi(self, _event):
+    def _calisan_secildi(self, _e):
         secim = self.calisan_tablo.selection()
         if not secim:
             return
@@ -496,12 +507,14 @@ class AnaPencere(tk.Tk):
         self.c_gorev.set("Veteriner Hekim")
         self.c_mezuniyet.set("")
         self.c_tel.set("")
-        self.c_tarih.set("2026-11-30")
+        self.c_tarih.set("2026-12-01")
 
     # ==================== 4. BASVURANLAR SEKMESI ====================
     def _basvuran_sekmesi_kur(self):
-        sol = ttk.LabelFrame(self.sekme_basvuran, text="Basvuran Bilgileri", padding=12)
-        sol.pack(side="left", fill="y", padx=(8, 6), pady=8)
+        sol = ctk.CTkFrame(self.sekme_basvuran, fg_color=self.PEMBE_KART, border_color=self.PEMBE_KENAR, border_width=1, corner_radius=12, width=340)
+        sol.pack(side="left", fill="y", padx=(4, 8), pady=6)
+        sol.pack_propagate(False)
+        ctk.CTkLabel(sol, text="Basvuran Bilgileri", font=("Segoe UI", 14, "bold"), text_color=self.PEMBE_KOYU).pack(anchor="w", padx=12, pady=(10, 6))
 
         self.b_ad = tk.StringVar()
         self.b_tel = tk.StringVar()
@@ -511,42 +524,33 @@ class AnaPencere(tk.Tk):
         self.b_file = tk.BooleanVar(value=False)
         self.b_kafes = tk.BooleanVar(value=False)
 
-        for i, (et, w) in enumerate([
-            ("Ad Soyad:", ttk.Entry(sol, textvariable=self.b_ad, width=26)),
-            ("Telefon:", ttk.Entry(sol, textvariable=self.b_tel, width=26)),
-            ("E-posta:", ttk.Entry(sol, textvariable=self.b_eposta, width=26)),
-            ("Ev Tipi:", ttk.Combobox(sol, textvariable=self.b_ev, values=("Apartman", "Bahceli"), state="readonly", width=24)),
-        ]):
-            ttk.Label(sol, text=et).grid(row=i, column=0, sticky="w", pady=4)
-            w.grid(row=i, column=1, sticky="ew", pady=4, padx=(6, 0))
+        self._alan_ekle(sol, "Ad Soyad:", "entry", self.b_ad)
+        self._alan_ekle(sol, "Telefon:", "entry", self.b_tel)
+        self._alan_ekle(sol, "E-posta:", "entry", self.b_eposta)
+        self._alan_ekle(sol, "Ev Tipi:", "menu", self.b_ev, ["Apartman", "Bahceli"])
 
-        ttk.Checkbutton(sol, text="Bahce Var (Buyuk kopek icin)", variable=self.b_bahce).grid(row=4, column=0, columnspan=2, sticky="w", pady=3)
-        ttk.Checkbutton(sol, text="Pencere Filesi Var (Kedi icin)", variable=self.b_file).grid(row=5, column=0, columnspan=2, sticky="w", pady=3)
-        ttk.Checkbutton(sol, text="Ev Kafesi Hazir (Hamster/Kus icin)", variable=self.b_kafes).grid(row=6, column=0, columnspan=2, sticky="w", pady=3)
+        ctk.CTkCheckBox(sol, text="Bahce Var (Buyuk kopek icin)", variable=self.b_bahce, fg_color=self.PEMBE_ANA, hover_color=self.PEMBE_KOYU, text_color=self.YAZI_KOYU).pack(anchor="w", padx=12, pady=4)
+        ctk.CTkCheckBox(sol, text="Pencere Filesi Var (Kedi icin)", variable=self.b_file, fg_color=self.PEMBE_ANA, hover_color=self.PEMBE_KOYU, text_color=self.YAZI_KOYU).pack(anchor="w", padx=12, pady=4)
+        ctk.CTkCheckBox(sol, text="Ev Kafesi Hazir (Hamster/Kus)", variable=self.b_kafes, fg_color=self.PEMBE_ANA, hover_color=self.PEMBE_KOYU, text_color=self.YAZI_KOYU).pack(anchor="w", padx=12, pady=4)
 
-        btn = ttk.Frame(sol, style="Card.TFrame")
-        btn.grid(row=7, column=0, columnspan=2, pady=(12, 0), sticky="ew")
-        ttk.Button(btn, text="Ekle", style="Primary.TButton", command=self._basvuran_ekle).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn, text="Guncelle", command=self._basvuran_guncelle).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn, text="Sil", command=self._basvuran_sil).pack(side="left", expand=True, fill="x", padx=2)
-        ttk.Button(btn, text="Temizle", command=self._basvuran_form_temizle).pack(side="left", expand=True, fill="x", padx=2)
+        self._buton_grubu_ekle(sol, self._basvuran_ekle, self._basvuran_guncelle, self._basvuran_sil, self._basvuran_form_temizle)
 
-        sag = ttk.Frame(self.sekme_basvuran)
-        sag.pack(side="right", fill="both", expand=True, padx=(6, 8), pady=8)
+        sag = ctk.CTkFrame(self.sekme_basvuran, fg_color="transparent")
+        sag.pack(side="right", fill="both", expand=True, padx=(4, 4), pady=6)
 
-        arama_bar = tk.Frame(sag, bg="white", padx=8, pady=6)
-        arama_bar.pack(fill="x", pady=(0, 6))
+        arama_bar = ctk.CTkFrame(sag, fg_color=self.PEMBE_KART, border_color=self.PEMBE_KENAR, border_width=1, corner_radius=10)
+        arama_bar.pack(fill="x", pady=(0, 8))
         self.b_arama = tk.StringVar()
-        ttk.Label(arama_bar, text="Ara (Ad / Tel):").pack(side="left")
-        arama_entry = ttk.Entry(arama_bar, textvariable=self.b_arama, width=28)
-        arama_entry.pack(side="left", padx=6)
+        ctk.CTkLabel(arama_bar, text="Ara (Ad / Tel):", text_color=self.YAZI_KOYU).pack(side="left", padx=(12, 6), pady=8)
+        arama_entry = ctk.CTkEntry(arama_bar, textvariable=self.b_arama, border_color=self.PEMBE_KENAR, fg_color="#FFFDFD", width=240)
+        arama_entry.pack(side="left", padx=4)
         arama_entry.bind("<KeyRelease>", lambda _e: self._basvuranlari_tabloya_yukle())
 
-        self.basvuran_tablo = ttk.Treeview(sag, columns=("id", "ad", "tel", "eposta", "ev", "bahce", "file", "kafes"), show="headings")
-        for s, b, g in [("id", "ID", 40), ("ad", "Ad Soyad", 140), ("tel", "Telefon", 100), ("eposta", "E-posta", 170), ("ev", "Ev Tipi", 80), ("bahce", "Bahce", 55), ("file", "File", 50), ("kafes", "Ev Kafesi", 70)]:
-            self.basvuran_tablo.heading(s, text=b)
-            self.basvuran_tablo.column(s, width=g, anchor="center" if s in ("id", "bahce", "file", "kafes") else "w")
-        self.basvuran_tablo.pack(fill="both", expand=True)
+        self.basvuran_tablo = self._tablo_olustur(
+            sag,
+            ("id", "ad", "tel", "eposta", "ev", "bahce", "file", "kafes"),
+            [("id", "ID", 40, True), ("ad", "Ad Soyad", 140, False), ("tel", "Telefon", 100, False), ("eposta", "E-posta", 170, False), ("ev", "Ev Tipi", 80, False), ("bahce", "Bahce", 55, True), ("file", "File", 50, True), ("kafes", "Ev Kafesi", 70, True)],
+        )
         self.basvuran_tablo.bind("<<TreeviewSelect>>", self._basvuran_secildi)
 
     def _basvuran_ekle(self):
@@ -587,7 +591,7 @@ class AnaPencere(tk.Tk):
             except sqlite3.IntegrityError:
                 messagebox.showerror("Hata", "Bu kisinin sahiplendirme islemi oldugu icin silinemez.")
 
-    def _basvuran_secildi(self, _event):
+    def _basvuran_secildi(self, _e):
         secim = self.basvuran_tablo.selection()
         if not secim:
             return
@@ -613,41 +617,33 @@ class AnaPencere(tk.Tk):
 
     # ==================== 5. SAHIPLENDIRME SEKMESI ====================
     def _sahiplendirme_sekmesi_kur(self):
-        sol = ttk.LabelFrame(self.sekme_sahiplendirme, text="Sahiplendirme Islemi", padding=12)
-        sol.pack(side="left", fill="y", padx=(8, 6), pady=8)
+        sol = ctk.CTkFrame(self.sekme_sahiplendirme, fg_color=self.PEMBE_KART, border_color=self.PEMBE_KENAR, border_width=1, corner_radius=12, width=340)
+        sol.pack(side="left", fill="y", padx=(4, 8), pady=6)
+        sol.pack_propagate(False)
+        ctk.CTkLabel(sol, text="Sahiplendirme Islemi", font=("Segoe UI", 14, "bold"), text_color=self.PEMBE_KOYU).pack(anchor="w", padx=12, pady=(10, 6))
 
-        self.s_hayvan = tk.StringVar()
-        self.s_basvuran = tk.StringVar()
-        self.s_calisan = tk.StringVar()
+        self.s_hayvan = tk.StringVar(value="Yok")
+        self.s_basvuran = tk.StringVar(value="Yok")
+        self.s_calisan = tk.StringVar(value="Yok")
         self.s_not = tk.StringVar()
 
-        ttk.Label(sol, text="Hayvan (Barinakta):").grid(row=0, column=0, sticky="w", pady=4)
-        self.s_hayvan_cb = ttk.Combobox(sol, textvariable=self.s_hayvan, state="readonly", width=26)
-        self.s_hayvan_cb.grid(row=0, column=1, sticky="ew", pady=4, padx=(6, 0))
+        self.s_hayvan_cb = self._alan_ekle(sol, "Hayvan:", "menu", self.s_hayvan, ["Yok"])
+        self.s_basvuran_cb = self._alan_ekle(sol, "Basvuran:", "menu", self.s_basvuran, ["Yok"])
+        self.s_calisan_cb = self._alan_ekle(sol, "Onaylayan:", "menu", self.s_calisan, ["Yok"])
+        self._alan_ekle(sol, "Not / Red:", "entry", self.s_not)
 
-        ttk.Label(sol, text="Basvuran:").grid(row=1, column=0, sticky="w", pady=4)
-        self.s_basvuran_cb = ttk.Combobox(sol, textvariable=self.s_basvuran, state="readonly", width=26)
-        self.s_basvuran_cb.grid(row=1, column=1, sticky="ew", pady=4, padx=(6, 0))
+        ctk.CTkButton(sol, text="Basvuru Olustur", fg_color=self.PEMBE_ANA, hover_color=self.PEMBE_KOYU, command=self._sahiplendirme_ekle).pack(fill="x", padx=12, pady=(14, 4))
+        ctk.CTkButton(sol, text="Uygunlugu Kontrol Et ve Onayla", fg_color="#9E4F69", hover_color="#833E55", command=self._sahiplendirme_onayla).pack(fill="x", padx=12, pady=4)
+        ctk.CTkButton(sol, text="Secili Basvuruyu Reddet", fg_color=self.PEMBE_ACIK, hover_color=self.PEMBE_KENAR, text_color=self.YAZI_KOYU, command=self._sahiplendirme_reddet).pack(fill="x", padx=12, pady=4)
+        ctk.CTkButton(sol, text="Secili Kaydi Sil", fg_color=self.PEMBE_ACIK, hover_color=self.PEMBE_KENAR, text_color=self.YAZI_KOYU, command=self._sahiplendirme_sil).pack(fill="x", padx=12, pady=4)
 
-        ttk.Label(sol, text="Onaylayan Calisan:").grid(row=2, column=0, sticky="w", pady=4)
-        self.s_calisan_cb = ttk.Combobox(sol, textvariable=self.s_calisan, state="readonly", width=26)
-        self.s_calisan_cb.grid(row=2, column=1, sticky="ew", pady=4, padx=(6, 0))
-
-        ttk.Label(sol, text="Not / Red Nedeni:").grid(row=3, column=0, sticky="w", pady=4)
-        ttk.Entry(sol, textvariable=self.s_not, width=28).grid(row=3, column=1, sticky="ew", pady=4, padx=(6, 0))
-
-        ttk.Button(sol, text="Basvuru Olustur", style="Primary.TButton", command=self._sahiplendirme_ekle).grid(row=4, column=0, columnspan=2, sticky="ew", pady=(12, 4))
-        ttk.Button(sol, text="Uygunlugu Kontrol Et ve Onayla", command=self._sahiplendirme_onayla).grid(row=5, column=0, columnspan=2, sticky="ew", pady=4)
-        ttk.Button(sol, text="Secili Basvuruyu Reddet", command=self._sahiplendirme_reddet).grid(row=6, column=0, columnspan=2, sticky="ew", pady=4)
-        ttk.Button(sol, text="Secili Kaydi Sil", command=self._sahiplendirme_sil).grid(row=7, column=0, columnspan=2, sticky="ew", pady=4)
-
-        sag = ttk.Frame(self.sekme_sahiplendirme)
-        sag.pack(side="right", fill="both", expand=True, padx=(6, 8), pady=8)
-        self.sahiplendirme_tablo = ttk.Treeview(sag, columns=("id", "hayvan", "tur", "basvuran", "calisan", "tarih", "durum", "not"), show="headings")
-        for s, b, g in [("id", "ID", 40), ("hayvan", "Hayvan", 95), ("tur", "Tur", 70), ("basvuran", "Basvuran", 130), ("calisan", "Onaylayan", 125), ("tarih", "Tarih", 85), ("durum", "Durum", 85), ("not", "Notlar", 160)]:
-            self.sahiplendirme_tablo.heading(s, text=b)
-            self.sahiplendirme_tablo.column(s, width=g, anchor="center" if s in ("id", "tarih", "durum") else "w")
-        self.sahiplendirme_tablo.pack(fill="both", expand=True)
+        sag = ctk.CTkFrame(self.sekme_sahiplendirme, fg_color="transparent")
+        sag.pack(side="right", fill="both", expand=True, padx=(4, 4), pady=6)
+        self.sahiplendirme_tablo = self._tablo_olustur(
+            sag,
+            ("id", "hayvan", "tur", "basvuran", "calisan", "tarih", "durum", "not"),
+            [("id", "ID", 40, True), ("hayvan", "Hayvan", 95, False), ("tur", "Tur", 70, False), ("basvuran", "Basvuran", 130, False), ("calisan", "Onaylayan", 125, False), ("tarih", "Tarih", 85, True), ("durum", "Durum", 85, True), ("not", "Notlar", 160, False)],
+        )
         self.sahiplendirme_tablo.bind("<<TreeviewSelect>>", self._sahiplendirme_secildi)
 
     def _sahiplendirme_ekle(self):
@@ -670,9 +666,8 @@ class AnaPencere(tk.Tk):
         if not self.secili_islem_id:
             messagebox.showwarning("Uyari", "Onaylamak icin tablodan bir basvuru secin.")
             return
-        calisan_id = self._calisan_harita.get(self.s_calisan.get())
         try:
-            mesaj = self.vt.sahiplendirme_onayla(self.secili_islem_id, calisan_id=calisan_id)
+            mesaj = self.vt.sahiplendirme_onayla(self.secili_islem_id, calisan_id=self._calisan_harita.get(self.s_calisan.get()))
             self.secili_islem_id = None
             self.tum_verileri_yenile()
             messagebox.showinfo("Onaylandi", mesaj)
@@ -701,7 +696,7 @@ class AnaPencere(tk.Tk):
             self.secili_islem_id = None
             self.tum_verileri_yenile()
 
-    def _sahiplendirme_secildi(self, _event):
+    def _sahiplendirme_secildi(self, _e):
         secim = self.sahiplendirme_tablo.selection()
         if secim:
             self.secili_islem_id = int(self.sahiplendirme_tablo.item(secim[0])["values"][0])
@@ -710,7 +705,7 @@ class AnaPencere(tk.Tk):
     def tum_verileri_yenile(self):
         ozet = self.vt.ozet_istatistikler()
         for k, lbl in self.ozet_etiketleri.items():
-            lbl.config(text=str(ozet[k]))
+            lbl.configure(text=str(ozet[k]))
 
         self._kafesleri_tabloya_yukle()
         self._calisanlari_tabloya_yukle()
@@ -724,10 +719,9 @@ class AnaPencere(tk.Tk):
         for k in self.vt.kafesleri_listele():
             bos = max(0, k["kapasite"] - k["mevcut_hayvan"])
             self.kafes_tablo.insert("", "end", values=(k["kafes_id"], k["kafes_no"], k["uygun_tur"], f"{k['mevcut_hayvan']} / {k['kapasite']}", bos, k["aciklama"] or ""))
-            etiket = f"{k['kafes_no']} ({k['uygun_tur']} - {k['mevcut_hayvan']}/{k['kapasite']})"
-            self._kafes_harita[etiket] = k["kafes_id"]
-        self.h_kafes_cb["values"] = list(self._kafes_harita.keys())
-        if not self.h_kafes.get():
+            self._kafes_harita[f"{k['kafes_no']} ({k['uygun_tur']} - {k['mevcut_hayvan']}/{k['kapasite']})"] = k["kafes_id"]
+        self.h_kafes_cb.configure(values=list(self._kafes_harita.keys()))
+        if self.h_kafes.get() not in self._kafes_harita:
             self.h_kafes.set("Yok")
 
     def _calisanlari_tabloya_yukle(self):
@@ -735,49 +729,40 @@ class AnaPencere(tk.Tk):
         self._calisan_harita = {"Yok": None}
         for c in self.vt.calisanlari_listele():
             self.calisan_tablo.insert("", "end", values=(c["calisan_id"], c["ad_soyad"], c["gorev"], c["mezuniyet"], c["telefon"], c["ise_giris_tarihi"]))
-            etiket = f"{c['ad_soyad']} ({c['gorev']})"
-            self._calisan_harita[etiket] = c["calisan_id"]
+            self._calisan_harita[f"{c['ad_soyad']} ({c['gorev']})"] = c["calisan_id"]
         secenekler = list(self._calisan_harita.keys())
-        self.h_calisan_cb["values"] = secenekler
-        self.s_calisan_cb["values"] = secenekler
-        if not self.h_calisan.get():
+        self.h_calisan_cb.configure(values=secenekler)
+        self.s_calisan_cb.configure(values=secenekler)
+        if self.h_calisan.get() not in self._calisan_harita:
             self.h_calisan.set("Yok")
-        if not self.s_calisan.get():
+        if self.s_calisan.get() not in self._calisan_harita:
             self.s_calisan.set("Yok")
 
     def _hayvanlari_tabloya_yukle(self):
         self.hayvan_tablo.delete(*self.hayvan_tablo.get_children())
         for h in self.vt.hayvanlari_listele(self.f_tur.get(), self.f_durum.get()):
-            self.hayvan_tablo.insert("", "end", values=(
-                h["hayvan_id"], h["ad"], h["tur"], h["yas"], h["cinsiyet"],
-                "Tamam" if h["asi_tamam"] else "Eksik", h["durum"],
-                h["kafes_no"] or "-", h["calisan_adi"] or "-",
-            ))
+            self.hayvan_tablo.insert("", "end", values=(h["hayvan_id"], h["ad"], h["tur"], h["yas"], h["cinsiyet"], "Tamam" if h["asi_tamam"] else "Eksik", h["durum"], h["kafes_no"] or "-", h["calisan_adi"] or "-"))
 
         self._sahiplendirme_hayvan_harita = {}
         for h in self.vt.hayvanlari_listele("Tumu", "Barinakta"):
-            etiket = f"#{h['hayvan_id']} - {h['ad']} ({h['tur']})"
-            self._sahiplendirme_hayvan_harita[etiket] = h["hayvan_id"]
-        self.s_hayvan_cb["values"] = list(self._sahiplendirme_hayvan_harita.keys())
+            self._sahiplendirme_hayvan_harita[f"#{h['hayvan_id']} - {h['ad']} ({h['tur']})"] = h["hayvan_id"]
+        secenekler = list(self._sahiplendirme_hayvan_harita.keys()) or ["Yok"]
+        self.s_hayvan_cb.configure(values=secenekler)
+        if self.s_hayvan.get() not in self._sahiplendirme_hayvan_harita:
+            self.s_hayvan.set(secenekler[0])
 
     def _basvuranlari_tabloya_yukle(self):
         self.basvuran_tablo.delete(*self.basvuran_tablo.get_children())
         self._sahiplendirme_basvuran_harita = {}
         for b in self.vt.basvuranlari_listele(self.b_arama.get()):
-            self.basvuran_tablo.insert("", "end", values=(
-                b["basvuran_id"], b["ad_soyad"], b["telefon"], b["eposta"], b["ev_tipi"],
-                "Evet" if b["bahce_var"] else "Hayir",
-                "Evet" if b["pencere_filesi"] else "Hayir",
-                "Evet" if b["kafes_hazir"] else "Hayir",
-            ))
-            etiket = f"#{b['basvuran_id']} - {b['ad_soyad']} ({b['ev_tipi']})"
-            self._sahiplendirme_basvuran_harita[etiket] = b["basvuran_id"]
-        self.s_basvuran_cb["values"] = list(self._sahiplendirme_basvuran_harita.keys())
+            self.basvuran_tablo.insert("", "end", values=(b["basvuran_id"], b["ad_soyad"], b["telefon"], b["eposta"], b["ev_tipi"], "Evet" if b["bahce_var"] else "Hayir", "Evet" if b["pencere_filesi"] else "Hayir", "Evet" if b["kafes_hazir"] else "Hayir"))
+            self._sahiplendirme_basvuran_harita[f"#{b['basvuran_id']} - {b['ad_soyad']} ({b['ev_tipi']})"] = b["basvuran_id"]
+        secenekler = list(self._sahiplendirme_basvuran_harita.keys()) or ["Yok"]
+        self.s_basvuran_cb.configure(values=secenekler)
+        if self.s_basvuran.get() not in self._sahiplendirme_basvuran_harita:
+            self.s_basvuran.set(secenekler[0])
 
     def _sahiplendirmeleri_tabloya_yukle(self):
         self.sahiplendirme_tablo.delete(*self.sahiplendirme_tablo.get_children())
         for s in self.vt.sahiplendirmeleri_listele():
-            self.sahiplendirme_tablo.insert("", "end", values=(
-                s["islem_id"], s["hayvan_adi"], s["tur"], s["basvuran_adi"],
-                s["calisan_adi"] or "-", s["basvuru_tarihi"], s["onay_durumu"], s["notlar"] or "",
-            ))
+            self.sahiplendirme_tablo.insert("", "end", values=(s["islem_id"], s["hayvan_adi"], s["tur"], s["basvuran_adi"], s["calisan_adi"] or "-", s["basvuru_tarihi"], s["onay_durumu"], s["notlar"] or ""))
